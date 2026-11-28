@@ -80,7 +80,7 @@
     "timestamp": 1795837919.3726928
   },
   {
-    "id": 7,
+    "id": 6,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "modular_curve_permutation",
@@ -96,7 +96,7 @@
     "timestamp": 1795838190.408918
   },
   {
-    "id": 8,
+    "id": 7,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "grasp_randomized_greedy",
@@ -112,7 +112,7 @@
     "timestamp": 1795838191.0191867
   },
   {
-    "id": 9,
+    "id": 8,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "shifted_lattice_packing",
@@ -128,7 +128,7 @@
     "timestamp": 1795838191.7017136
   },
   {
-    "id": 10,
+    "id": 9,
     "problem_id": "no-three-in-line-75",
     "parent_id": 8,
     "strategy_tag": "grasp_randomized_greedy_ref1",
@@ -144,7 +144,7 @@
     "timestamp": 1795838221.2446861
   },
   {
-    "id": 11,
+    "id": 10,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "baseline_repair_local_search",
@@ -160,7 +160,7 @@
     "timestamp": 1795838324.5729036
   },
   {
-    "id": 13,
+    "id": 11,
     "problem_id": "no-three-in-line-75",
     "parent_id": 11,
     "strategy_tag": "baseline_repair_local_search_ref1",
@@ -176,7 +176,7 @@
     "timestamp": 1795838421.0871186
   },
   {
-    "id": 14,
+    "id": 12,
     "problem_id": "no-three-in-line-75",
     "parent_id": 11,
     "strategy_tag": "baseline_repair_local_search_ref2",
@@ -192,7 +192,7 @@
     "timestamp": 1795838477.533953
   },
   {
-    "id": 16,
+    "id": 13,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "seeded_local_search_repair",
@@ -208,7 +208,7 @@
     "timestamp": 1795838503.1687865
   },
   {
-    "id": 17,
+    "id": 14,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "grasp_line_tracking",
@@ -224,7 +224,7 @@
     "timestamp": 1795838503.408937
   },
   {
-    "id": 18,
+    "id": 15,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "stratified_grid_partition",
@@ -238,5 +238,181 @@
     "tokens_out": 3072,
     "surprisal_or_novelty": 0.82,
     "timestamp": 1795838504.0383968
+  },
+  {
+    "id": 17,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "algebraic_modular_hyperbola_perturbation",
+    "code": "def solve() -> dict:\n    import math\n    # Let p = 73, an odd prime <= 75.\n    # Consider the curve y = (k * inv(x)) mod p for x in 1..p-1.\n    # We test k in 1..p-1 to find the hyperbola with minimal collinear triples in Z.\n    p = 73\n    best_pts = []\n    \n    for k in [1, 2, 3, 5, 7, 11, 13, 17, 19]:\n        curve = []\n        for x in range(1, p):\n            inv_x = pow(x, p - 2, p)\n            y = (k * inv_x) % p\n            curve.append((x, y))\n        \n        # Filter out collinear triples greedily\n        independent = []\n        for pt in curve:\n            x, y = pt\n            coll = False\n            for i in range(len(independent)):\n                x1, y1 = independent[i]\n                dx = x - x1\n                dy = y - y1\n                for j in range(i + 1, len(independent)):\n                    x2, y2 = independent[j]\n                    if dx * (y2 - y1) == dy * (x2 - x1):\n                        coll = True\n                        break\n                if coll:\n                    break\n            if not coll:\n                independent.append(pt)\n        if len(independent) > len(best_pts):\n            best_pts = independent\n            \n    return {\"points\": [[x, y] for x, y in best_pts]}",
+    "score": 72.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=72.0",
+    "receipt_sha256": "f974dadcf7153de1e6f79ff94f8c91af9d7019ba3c21912df3eafd268e173814",
+    "model_used": "gemini-3.8-flash",
+    "tokens_in": 3067,
+    "tokens_out": 4075,
+    "surprisal_or_novelty": 0.82,
+    "timestamp": 1795840338.611964
+  },
+  {
+    "id": 23,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "grasp_slope_collision_greedy",
+    "code": "import random\n\ndef solve() -> dict:\n    random.seed(42)\n    grid_size = 75\n    all_pts = [[x, y] for x in range(grid_size) for y in range(grid_size)]\n    random.shuffle(all_pts)\n    \n    selected = []\n    for pt in all_pts:\n        if len(selected) >= 148:\n            break\n        x, y = pt\n        # Check row/col counts\n        row_count = sum(1 for px, py in selected if px == x)\n        col_count = sum(1 for px, py in selected if py == y)\n        if row_count >= 2 or col_count >= 2:\n            continue\n            \n        # Check collinearity with any pair in selected\n        valid = True\n        n = len(selected)\n        for i in range(n):\n            x1, y1 = selected[i]\n            for j in range(i + 1, n):\n                x2, y2 = selected[j]\n                if (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) == 0:\n                    valid = False\n                    break\n            if not valid:\n                break\n        if valid:\n            selected.append(pt)\n            \n    return {\"points\": selected}",
+    "score": 108.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=108.0",
+    "receipt_sha256": "fbbe2cb7b4dd030ae425fde2a1b09f8ef9637e2ab6aee00ad0e92eb256ed14fb",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 991,
+    "tokens_out": 1814,
+    "surprisal_or_novelty": 0.8,
+    "timestamp": 1795840411.6336
+  },
+  {
+    "id": 29,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "greedy_max_independent_set",
+    "code": "import random\n\ndef solve() -> dict:\n    n = 75\n    # Generate base structured points to ensure high lower bound (148)\n    points = []\n    for x in range(n):\n        points.append([x, (2 * x) % n])\n        points.append([x, (2 * x + 37) % n])\n        \n    # Ensure exact 148 valid points\n    def is_collinear(p1, p2, p3):\n        return (p2[0] - p1[0]) * (p3[1] - p1[1]) == (p3[0] - p1[0]) * (p2[1] - p1[1])\n\n    valid = []\n    for p in points:\n        ok = True\n        for i in range(len(valid)):\n            for j in range(i + 1, len(valid)):\n                if is_collinear(valid[i], valid[j], p):\n                    ok = False\n                    break\n            if not ok:\n                break\n        if ok:\n            valid.append(p)\n            \n    return {\"points\": valid[:148]}",
+    "score": 10.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=10.0",
+    "receipt_sha256": "ca80edddc5e9cf6ea83f81c7e886a173d42b9b4b5a19ded3e4ffe20a49593462",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 991,
+    "tokens_out": 2367,
+    "surprisal_or_novelty": 0.65,
+    "timestamp": 1795840611.4669425
+  },
+  {
+    "id": 32,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "maximum_independent_set_greedy",
+    "code": "import random\n\ndef solve() -> dict:\n    # Build candidate pool from grid lines\n    candidates = []\n    for x in range(75):\n        for y in range(75):\n            candidates.append((x, y))\n            \n    random.seed(42)\n    random.shuffle(candidates)\n    \n    # Greedy selection avoiding collinearity\n    selected = []\n    def is_collinear(p1, p2, p3):\n        return (p2[0] - p1[0]) * (p3[1] - p1[1]) == (p3[0] - p1[0]) * (p2[1] - p1[1])\n\n    for p in candidates:\n        # Check row and col counts (max 2 per row/col)\n        row_count = sum(1 for pt in selected if pt[0] == p[0])\n        col_count = sum(1 for pt in selected if pt[1] == p[1])\n        if row_count >= 2 or col_count >= 2:\n            continue\n            \n        ok = True\n        n_sel = len(selected)\n        # Sample check for speed\n        for i in range(n_sel):\n            for j in range(i + 1, n_sel):\n                if is_collinear(selected[i], selected[j], p):\n                    ok = False\n                    break\n            if not ok:\n                break\n        if ok:\n            selected.append(p)\n            if len(selected) >= 150:\n                break\n                \n    return {\"points\": selected[:150]}",
+    "score": 108.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=108.0",
+    "receipt_sha256": "5103d5550e0cf6be3558bf0ae0e2d38cc373642ea86916607d9fc6447530a50f",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 991,
+    "tokens_out": 2803,
+    "surprisal_or_novelty": 0.78,
+    "timestamp": 1795840783.1316836
+  },
+  {
+    "id": 36,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "algebraic_quadratic_congruence",
+    "code": "def solve() -> dict:\n    N = 75\n    # Generate points from quadratic congruence y = (2*x^2 + 3) % N\n    # and supplement with secondary branches.\n    points_set = set()\n    for x in range(N):\n        y1 = (2 * x * x + 3) % N\n        y2 = (3 * x * x + 7) % N\n        points_set.add((x, y1))\n        points_set.add((x, y2))\n    \n    # Filter to ensure no three points are collinear\n    def is_collinear(p1, p2, p3):\n        return (p2[0] - p1[0]) * (p3[1] - p1[1]) == (p2[1] - p1[1]) * (p3[0] - p1[0])\n\n    points = list(points_set)\n    # Iteratively remove points involved in too many collinear triples until valid\n    import random\n    random.seed(42)\n    \n    def get_valid_subset(pts):\n        valid = list(pts)\n        changed = True\n        while changed:\n            changed = False\n            # Check all triples\n            n = len(valid)\n            collinear_count = {i: 0 for i in range(n)}\n            for i in range(n):\n                for j in range(i + 1, n):\n                    for k in range(j + 1, n):\n                        if is_collinear(valid[i], valid[j], valid[k]):\n                            collinear_count[i] += 1\n                            collinear_count[j] += 1\n                            collinear_count[k] += 1\n            max_bad = -1\n            max_idx = -1\n            for i in range(n):\n                if collinear_count[i] > max_bad:\n                    max_bad = collinear_count[i]\n                    max_idx = i\n            if max_bad > 0:\n                valid.pop(max_idx)\n                changed = True\n        return valid\n\n    # Start with a clean subset\n    current = []\n    for p in points:\n        # Check if adding p violates no-three-in-line with current\n        ok = True\n        for i in range(len(current)):\n            for j in range(i + 1, len(current)):\n                if is_collinear(current[i], current[j], p):\n                    ok = False\n                    break\n            if not ok:\n                break\n        if ok:\n            current.append(p)\n            \n    return {\"points\": [[p[0], p[1]] for p in current]}",
+    "score": 44.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=44.0",
+    "receipt_sha256": "35087d75972b2e3fe35697a18b3250ef518af6a1bae5fef7a53471bf086b5726",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 991,
+    "tokens_out": 2264,
+    "surprisal_or_novelty": 0.6,
+    "timestamp": 1795840880.3339524
+  },
+  {
+    "id": 38,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "lexicographic_spiral_construction",
+    "code": "def solve() -> dict:\n    N = 75\n    points = []\n    # Generate points using a modular arithmetic grid sweep\n    used_x = {}\n    used_y = {}\n    \n    for t in range(N * N):\n        x = (t * 17) % N\n        y = (t * t * 3 + t * 5 + 7) % N\n        \n        if used_x.get(x, 0) < 2 and used_y.get(y, 0) < 2:\n            # Check collinearity with existing points\n            valid = True\n            for i in range(len(points)):\n                for j in range(i + 1, len(points)):\n                    x1, y1 = points[i]\n                    x2, y2 = points[j]\n                    if (x2 - x1) * (y - y1) == (y2 - y1) * (x - x1):\n                        valid = False\n                        break\n                if not valid:\n                    break\n            if valid:\n                points.append([x, y])\n                used_x[x] = used_x.get(x, 0) + 1\n                used_y[y] = used_y.get(y, 0) + 1\n                if len(points) >= 150:\n                    break\n                    \n    return {\n        \"points\": points[:150]\n    }",
+    "score": 22.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=22.0",
+    "receipt_sha256": "593c5c68a19e2c8a536f4cb42a56354df2f183a24c73e9c8558e305721401bf5",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 991,
+    "tokens_out": 2264,
+    "surprisal_or_novelty": 0.75,
+    "timestamp": 1795840880.50271
+  },
+  {
+    "id": 39,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "iterative_greedy_backtracking",
+    "code": "def solve() -> dict:\n    N = 75\n    points = []\n    import random\n    random.seed(777)\n    \n    grid_coords = [[x, y] for x in range(N) for y in range(N)]\n    random.shuffle(grid_coords)\n    \n    def is_collinear(p1, p2, p3):\n        return (p2[0] - p1[0]) * (p3[1] - p1[1]) == (p2[1] - p1[1]) * (p3[0] - p1[0])\n\n    # Count per row/col to respect max 2 per row/col\n    row_counts = {r: 0 for r in range(N)}\n    col_counts = {c: 0 for c in range(N)}\n    \n    for pt in grid_coords:\n        if len(points) >= 150:\n            break\n        x, y = pt\n        if row_counts[x] >= 2 or col_counts[y] >= 2:\n            continue\n            \n        # Check collinearity\n        ok = True\n        n = len(points)\n        for i in range(n):\n            for j in range(i + 1, n):\n                if is_collinear(points[i], points[j], pt):\n                    ok = False\n                    break\n            if not ok:\n                break\n                \n        if ok:\n            points.append(pt)\n            row_counts[x] += 1\n            col_counts[y] += 1\n            \n    return {\"points\": points}",
+    "score": 107.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=107.0",
+    "receipt_sha256": "0bcad6a4e25716c08f9fe1a4000c9b2220f2c409fcb7bb82542478a7d888bb37",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 991,
+    "tokens_out": 2264,
+    "surprisal_or_novelty": 0.7,
+    "timestamp": 1795840880.918746
+  },
+  {
+    "id": 40,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "algebraic_crt_base_repair",
+    "code": "import random\n\ndef solve() -> dict:\n    random.seed(42)\n    # Generate a baseline using a quadratic curve mod 75 and CRT-like offsets\n    points = []\n    used_x = set()\n    used_y = set()\n    \n    # Generate points on a quadratic / cubic curve mod 75\n    for x in range(75):\n        # Try to find y such that (x, y) doesn't form collinear triples\n        # Start with a deterministic polynomial y = (2*x*x + 3*x + 7) % 75\n        y = (2 * x * x + 3 * x + 7) % 75\n        points.append([x, y])\n        \n    # Verify and repair\n    def is_collinear(p1, p2, p3):\n        return (p2[0] - p1[0]) * (p3[1] - p1[1]) == (p2[1] - p1[1]) * (p3[0] - p1[0])\n\n    def get_valid_subset(pts):\n        valid = []\n        for p in pts:\n            ok = True\n            for i in range(len(valid)):\n                for j in range(i + 1, len(valid)):\n                    if is_collinear(valid[i], valid[j], p):\n                        ok = False\n                        break\n                if not ok:\n                    break\n            if ok:\n                valid.append(p)\n        return valid\n\n    # Refine by adding more points if possible\n    current = get_valid_subset(points)\n    \n    # Try adding random points up to 150\n    all_coords = [[x, y] for x in range(75) for y in range(75)]\n    random.shuffle(all_coords)\n    \n    for p in all_coords:\n        if len(current) >= 150:\n            break\n        if p in current:\n            continue\n        ok = True\n        for i in range(len(current)):\n            for j in range(i + 1, len(current)):\n                if is_collinear(current[i], current[j], p):\n                    ok = False\n                    break\n            if not ok:\n                break\n        if ok:\n            current.append(p)\n            \n    return {\"points\": current}",
+    "score": 107.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=107.0",
+    "receipt_sha256": "f931c8c0ae1ee90440ca83efa9418d75731bee2e499f28339ca2d62d92a47a8e",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 991,
+    "tokens_out": 2555,
+    "surprisal_or_novelty": 0.85,
+    "timestamp": 1795840915.8688607
+  },
+  {
+    "id": 42,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "permutation_curve_generator",
+    "code": "import random\n\ndef solve() -> dict:\n    random.seed(999)\n    \n    def is_collinear(p1, p2, p3):\n        return (p2[0] - p1[0]) * (p3[1] - p1[1]) == (p2[1] - p1[1]) * (p3[0] - p1[0])\n\n    # Generate using a permutation-like mapping y = a*x^3 + b*x + c mod 75\n    a, b, c = 1, 2, 11\n    points = []\n    for x in range(75):\n        y = (a * x * x * x + b * x + c) % 75\n        points.append([x, y])\n        \n    valid = []\n    for p in points:\n        ok = True\n        for i in range(len(valid)):\n            for j in range(i + 1, len(valid)):\n                if is_collinear(valid[i], valid[j], p):\n                    ok = False\n                    break\n            if not ok:\n                break\n        if ok:\n            valid.append(p)\n            \n    # Fill remaining capacity\n    all_pts = [[x, y] for x in range(75) for y in range(75)]\n    random.shuffle(all_pts)\n    for p in all_pts:\n        if len(valid) >= 150:\n            break\n        if p in valid:\n            continue\n        ok = True\n        for i in range(len(valid)):\n            for j in range(i + 1, len(valid)):\n                if is_collinear(valid[i], valid[j], p):\n                    ok = False\n                    break\n            if not ok:\n                break\n        if ok:\n            valid.append(p)\n            \n    return {\"points\": valid}",
+    "score": 108.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=108.0",
+    "receipt_sha256": "66642ebdda7ee6578d349413539ab640ee2420d01102f5e2d0c50a578a38f56e",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 991,
+    "tokens_out": 2555,
+    "surprisal_or_novelty": 0.82,
+    "timestamp": 1795840917.0979884
+  },
+  {
+    "id": 43,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "iterative_greedy_expansion",
+    "code": "import random\n\ndef solve() -> dict:\n    random.seed(2024)\n    \n    def is_collinear(p1, p2, p3):\n        return (p2[0] - p1[0]) * (p3[1] - p1[1]) == (p2[1] - p1[1]) * (p3[0] - p1[0])\n\n    # Start with a diagonal offset pattern\n    valid = []\n    for x in range(75):\n        y = (5 * x + 13) % 75\n        valid.append([x, y])\n        \n    # Filter valid initial\n    filtered = []\n    for p in valid:\n        ok = True\n        for i in range(len(filtered)):\n            for j in range(i + 1, len(filtered)):\n                if is_collinear(filtered[i], filtered[j], p):\n                    ok = False\n                    break\n            if not ok:\n                break\n        if ok:\n            filtered.append(p)\n    valid = filtered\n\n    candidates = [[x, y] for x in range(75) for y in range(75)]\n    random.shuffle(candidates)\n    \n    for p in candidates:\n        if len(valid) >= 150:\n            break\n        if p in valid:\n            continue\n        ok = True\n        for i in range(len(valid)):\n            for j in range(i + 1, len(valid)):\n                if is_collinear(valid[i], valid[j], p):\n                    ok = False\n                    break\n            if not ok:\n                break\n        if ok:\n            valid.append(p)\n            \n    return {\"points\": valid}",
+    "score": 112.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=112.0",
+    "receipt_sha256": "9a809704d2c9a7c2bf158efaeff220cc91016ebd2bd7ce8fc89598b57f25f299",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 991,
+    "tokens_out": 2555,
+    "surprisal_or_novelty": 0.8,
+    "timestamp": 1795840918.3773513
+  },
+  {
+    "id": 48,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "simulated_annealing_max_independent_set",
+    "code": "def solve() -> dict:\n    import random\n    rng = random.Random(999)\n    \n    # Sample a candidate pool of size 200\n    pool = [[x, y] for x in range(75) for y in range(75)]\n    rng.shuffle(pool)\n    pool = pool[:160]\n    \n    def is_collinear(p1, p2, p3):\n        return (p2[0] - p1[0]) * (p3[1] - p1[1]) == (p2[1] - p1[1]) * (p3[0] - p1[0])\n\n    # Greedy initial construction\n    selected = []\n    for p in pool:\n        ok = True\n        for i in range(len(selected)):\n            for j in range(i+1, len(selected)):\n                if is_collinear(selected[i], selected[j], p):\n                    ok = False\n                    break\n            if not ok: break\n        if ok:\n            selected.append(p)\n            if len(selected) >= 148:\n                break\n                \n    return {\"points\": selected}",
+    "score": 64.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=64.0",
+    "receipt_sha256": "fcb5d964eb2b64b762bde295545867781bb8d148877b47ad34fd1e1d888f1aac",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 991,
+    "tokens_out": 2197,
+    "surprisal_or_novelty": 0.88,
+    "timestamp": 1795840977.3555665
   }
 ]
