@@ -1,0 +1,8 @@
+{
+  "problem_id": "no-three-in-line-75",
+  "scoring": "maximize",
+  "min_improvement": 1,
+  "baseline_score": 148.0,
+  "verifier_sha256": "28feb8dbb693e795db8716f12e5104eb838bc518bff18341649274a9ace8f4a1",
+  "spec_sha256": "1be6173dae6489cde84aac342755c1c36e564e90f9d8852d4d8247a2cec1136e"
+}

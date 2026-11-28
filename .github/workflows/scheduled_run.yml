@@ -1,0 +1,82 @@
+name: Scheduled Discovery Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      problem:
+        description: "Problem ID under problems/"
+        required: true
+        default: "no-three-in-line-75"
+      max_minutes:
+        description: "Bounded wall-clock budget (minutes)"
+        required: true
+        default: "35"
+      max_rounds:
+        description: "Maximum FrugalEvo rounds"
+        required: true
+        default: "10"
+  schedule:
+    # Conservative 6-hour cadence on public GitHub Actions (bounded 35-min chunks)
+    - cron: "0 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  evolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify locked verifier integrity
+        run: |
+          python -c "from pathlib import Path; from sandbox import verify_problem_lock; print(verify_problem_lock(Path('problems/${{ inputs.problem || 'no-three-in-line-75' }}')))"
+
+      - name: Run bounded FrugalEvo chunk
+        env:
+          GEMINI_KEYS: ${{ secrets.GEMINI_KEYS }}
+        run: |
+          python evolve.py \
+            --problem "${{ inputs.problem || 'no-three-in-line-75' }}" \
+            --max-minutes "${{ inputs.max_minutes || '35' }}" \
+            --max-rounds "${{ inputs.max_rounds || '10' }}" \
+            --trial-timeout 180
+
+      - name: Independent zero-cheat verify_best.py gate
+        run: |
+          PROBLEM="${{ inputs.problem || 'no-three-in-line-75' }}"
+          if [ -f "problems/$PROBLEM/verify_best.py" ]; then
+            python "problems/$PROBLEM/verify_best.py"
+          fi
+
+      - name: Commit verified progress and INBOX.md
+        run: |
+          git config user.name "math-harness-bot"
+          git config user.email "actions@users.noreply.github.com"
+          PROBLEM="${{ inputs.problem || 'no-three-in-line-75' }}"
+          git add -f INBOX.md TECHNIQUE_CARDS.md tools/ \
+            "problems/$PROBLEM/verify_best.py" \
+            "problems/$PROBLEM/archive_verified.json" 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No new verified artifacts to commit."
+          else
+            git commit -m "chore($PROBLEM): automated FrugalEvo discovery update"
+            git pull --rebase origin main
+            git push origin main
+          fi
