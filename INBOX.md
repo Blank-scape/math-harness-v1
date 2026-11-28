@@ -1,39 +1,45 @@
 # Daily Steering Inbox (`no-three-in-line-75`)
 
-- **Updated (UTC):** 2026-11-28T04:43:11Z
+- **Updated (UTC):** 2026-11-28T07:15:24Z
 - **Best Machine-Verified Score:** **148.0** (strategy `seeded_baseline`, receipt `72e64f5534563b6b`)
-- **Archive Counts:** 26 verified / 24 rejected
-- **API Usage:** 17/41 calls | in=35713 out=38841 cached=0 | cache_cliff_warnings=0
+- **Archive Counts:** 35 verified / 29 rejected
+- **API Usage:** 16/40 calls | in=26007 out=54031 cached=0 | cache_cliff_warnings=0
 
 ## Green — Verified Wins (Ready for Sign-Off)
 - No new wins this run.
 
 ## Yellow — Paused / Needs 1-Sentence Hint in `STEER.md`
-- Branch `iterative_greedy_backtracking` hit 5-round stagnation kill-switch; executing Luby restart #2.
+- Branch `incremental_greedy_backtracking` hit 5-round stagnation kill-switch; executing Luby restart #2.
 
 ## Red — Auto-Killed (Stagnation / Timeout / Rejected)
-- Trial `prellberg_complete_74_plus_greedy_extension` rejected (Verifier rejected candidate (exit 3), receipt `6a2eacd85e32`).
-- Trial `symmetric_bipartite_matching_repair` rejected (Verifier rejected candidate (exit 3), receipt `1d7314fd3c53`).
-- Trial `prellberg_exact_148_verified_fallback` rejected (Verifier rejected candidate (exit 3), receipt `f3a9814617ca`).
-- Refine `algebraic_modular_hyperbola_perturbation` turn 2 failed: `Error code: 404 - {'error': {'message': 'Requested entity was not found.', 'code': 'not_found'}}`
-- Trial `prellberg_local_repair` rejected (Verifier rejected candidate (exit 3), receipt `f1e753a1a861`).
-- Trial `algebraic_modular_curve` rejected (Verifier rejected candidate (exit 3), receipt `fa5bdad58967`).
-- Trial `symmetric_permutation_matrix` rejected (Verifier rejected candidate (exit 3), receipt `d5fd696f3946`).
-- Refine `grasp_slope_collision_greedy` turn 2 failed: `Error code: 404 - {'error': {'message': 'Requested entity was not found.', 'code': 'not_found'}}`
-- Trial `annealing_prellberg_repair` rejected (Verifier rejected candidate (exit 3), receipt `5e87d8c20e6e`).
-- Trial `modular_curve_grid` rejected (Verifier rejected candidate (exit 3), receipt `c56ce497e1eb`).
-- Trial `permutation_matrix_optimization` rejected (Verifier rejected candidate (exit 3), receipt `dcc44237b5cb`).
-- Refine `greedy_max_independent_set` turn 1 failed: `No Python code block with def solve() found in LLM response`
-- Trial `algebraic_curve_modular` rejected (Candidate exited with code 2, receipt `ce26e7945062`).
-- Trial `simulated_annealing_collinearity_penalty` rejected (Verifier rejected candidate (exit 3), receipt `b4555a981116`).
-- Trial `prellberg_embedding_refinement` rejected (Verifier rejected candidate (exit 3), receipt `070c5378c245`).
-- Trial `simulated_annealing_repair` rejected (Verifier rejected candidate (exit 3), receipt `13bf9261f7cf`).
-- Refine `iterative_greedy_backtracking` turn 1 failed: `No Python code block with def solve() found in LLM response`
-- Trial `tabu_search_from_baseline` rejected (Candidate exited with code 2, receipt `383dceff173f`).
-- Round 7: proposal generation failed (`JSONDecodeError: Expecting property name enclosed in double quotes: line 23 column 27 (char 5547)`).
-- Trial `algebraic_modular_permutation` rejected (Verifier rejected candidate (exit 3), receipt `1d901806c4ce`).
-- Trial `tabu_search_baseline_repair` rejected (Verifier rejected candidate (exit 3), receipt `a3ff9ec147d1`).
-- Trial `structured_grid_sweep` rejected (Verifier rejected candidate (exit 3), receipt `99a50ba2c5b0`).
-- Refine `simulated_annealing_max_independent_set` turn 2 failed: `All configured Gemini API keys are in cooldown or disabled.`
+- Trial `algebraic_modular_shift` rejected (Verifier rejected candidate (exit 3), receipt `0be29513a159`).
+- Trial `simulated_annealing_repair` rejected (Verifier rejected candidate (exit 3), receipt `d01aa2167e11`).
+- Trial `prellberg_augmented_base` rejected (Verifier rejected candidate (exit 3), receipt `90c919c6f79d`).
+- Refine `max_distance_greedy_insertion` turn 2 failed: `Error code: 404 - {'error': {'message': 'Requested entity was not found.', 'code': 'not_found'}}`
+- Trial `algebraic_perturbation_baseline` rejected (Verifier rejected candidate (exit 3), receipt `601838156a8d`).
+- Trial `simulated_annealing_max_independent_set` rejected (Verifier rejected candidate (exit 3), receipt `4995a1a057f6`).
+- Trial `finite_field_polynomial_curve` rejected (Verifier rejected candidate (exit 3), receipt `de5660d59071`).
+- Trial `greedy_randomized_grasp` rejected (Verifier rejected candidate (exit 3), receipt `492d58f323ce`).
+- Trial `tabu_local_search_from_baseline` rejected (Verifier rejected candidate (exit 3), receipt `27cd36ff3def`).
+- Trial `simulated_annealing_point_replacement` rejected (Verifier rejected candidate (exit 3), receipt `4770f909628d`).
+- Refine `algebraic_modular_curve_75` turn 1 failed: `No Python code block with def solve() found in LLM response`
+- Trial `two_permutations_union` rejected (Verifier rejected candidate (exit 3), receipt `4a66592afbca`).
+- Trial `tabu_search_baseline_perturbation` rejected (Timeout after 180s, receipt `4ed4de0f024c`).
+- Trial `algebraic_modular_curve` rejected (Verifier rejected candidate (exit 3), receipt `85631fe6909d`).
+- Trial `algebraic_quadratic_residue_repair` rejected (Verifier rejected candidate (exit 3), receipt `7e0eec10ffa4`).
+- Trial `simulated_annealing_tabu_150` rejected (Candidate exited with code 2, receipt `4f6ff898c821`).
+- Trial `permutation_curve_search` rejected (Verifier rejected candidate (exit 3), receipt `5104e29e6b49`).
+- Trial `algebraic_sequence_perturbation` rejected (Verifier rejected candidate (exit 3), receipt `7f10a3b88b8e`).
+- Trial `sat_maxclique_hybrid` rejected (Verifier rejected candidate (exit 3), receipt `5393f74c4f9a`).
+- Trial `permutation_matrix_shift` rejected (Verifier rejected candidate (exit 3), receipt `b5ee85468e0c`).
+- Trial `greedy_guided_backtracking_75` rejected (Verifier rejected candidate (exit 3), receipt `752ecc9cfb5c`).
+- Trial `algebraic_permutation_curve` rejected (Verifier rejected candidate (exit 3), receipt `d55755c2df7b`).
+- Trial `simulated_annealing_repair` rejected (Timeout after 180s, receipt `033392c30e17`).
+- Trial `incremental_greedy_max_clique` rejected (Candidate exited with code 2, receipt `b96c5bbaef2c`).
+- Refine `hybrid_algebraic_perturbation` turn 1 failed: `No Python code block with def solve() found in LLM response`
+- Trial `simulated_annealing_refinement` rejected (Verifier rejected candidate (exit 3), receipt `adf55aacaa91`).
+- Trial `large_neighborhood_search` rejected (Verifier rejected candidate (exit 3), receipt `b147ee11ca2a`).
+- Trial `incremental_greedy_backtracking` rejected (Verifier rejected candidate (exit 3), receipt `dd242deece82`).
+- Refine `algebraic_modular_curves` turn 2 failed: `All configured Gemini API keys are in cooldown or disabled.`
 - Round 9: proposal generation failed (`AllKeysExhaustedError: All configured Gemini API keys are in cooldown or disabled.`).
 - Round 10: proposal generation failed (`AllKeysExhaustedError: All configured Gemini API keys are in cooldown or disabled.`).
