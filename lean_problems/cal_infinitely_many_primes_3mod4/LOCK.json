@@ -1,0 +1,11 @@
+{
+  "problem_id": "cal_infinitely_many_primes_3mod4",
+  "split": "calibration",
+  "expected_outcome": "prove",
+  "target_theorem": "cal_infinitely_many_primes_3mod4",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "axle_environment": "lean-4.36.0",
+  "statement_sha256": "ddde8529b57da41a6b9e7fee851d5d80e0f7fdb1f3d515fd96df0bf3246b9915",
+  "spec_sha256": "3517f064d34733af4f05df622589c822cfba07d7e233c4f7d56cef93fd62f35e",
+  "axle_intake_compiled": true
+}

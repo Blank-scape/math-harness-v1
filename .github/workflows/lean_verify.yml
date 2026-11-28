@@ -1,0 +1,180 @@
+name: Lean 4 Zero-Cheat 3-Job Verification Gate
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "lean_problems/**/Proof.lean"
+  pull_request:
+    paths:
+      - "lean_problems/**/Proof.lean"
+
+jobs:
+  pre_kernel_scan:
+    runs-on: ubuntu-latest
+    outputs:
+      has_proofs: ${{ steps.scan.outputs.has_proofs }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pre-kernel anti-cheat & LOCK.json integrity scan
+        id: scan
+        run: |
+          python - << 'EOF'
+          from pathlib import Path
+          from lean_guard import check_statement_preserved, scan_candidate_source, verify_lean_lock
+
+          proofs = sorted(Path("lean_problems").glob("*/Proof.lean"))
+          print(f"Found {len(proofs)} submitted Proof.lean file(s).")
+          for p in proofs:
+              pdir = p.parent
+              lock = verify_lean_lock(pdir)
+              stmt_src = (pdir / "Statement.lean").read_text(encoding="utf-8")
+              cand_src = p.read_text(encoding="utf-8")
+              scan = scan_candidate_source(cand_src, allow_sorry=False)
+              if not scan.passed:
+                  raise SystemExit(f"SECURITY REJECT {p}: {scan.violations}")
+              ok, msg = check_statement_preserved(
+                  stmt_src, cand_src, lock["target_theorem"], allow_negated=True
+              )
+              if not ok:
+                  raise SystemExit(f"SIGNATURE REJECT {p}: {msg}")
+              print(f"PRE_KERNEL_OK {pdir.name}: {msg}")
+          with open("${{ env.GITHUB_OUTPUT }}", "a", encoding="utf-8") as out:
+              out.write(f"has_proofs={'true' if proofs else 'false'}\n")
+          EOF
+
+  clean_compile:
+    needs: pre_kernel_scan
+    if: needs.pre_kernel_scan.outputs.has_proofs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & pinned Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Cache Mathlib build & oleans
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/lean_gate/.lake
+          key: mathlib-v4.36.0-${{ hashFiles('.github/workflows/lean_verify.yml') }}
+
+      - name: Prepare clean Mathlib v4.36.0 workspace & compile Proof.lean
+        run: |
+          mkdir -p /tmp/lean_gate/GateArtifacts
+          cd /tmp/lean_gate
+          if [ ! -f lakefile.toml ]; then
+            echo "leanprover/lean4:v4.36.0" > lean-toolchain
+            cat << 'TOML' > lakefile.toml
+          name = "gate"
+          version = "0.1.0"
+
+          [[require]]
+          name = "mathlib"
+          git = "https://github.com/leanprover-community/mathlib4.git"
+          rev = "v4.36.0"
+          TOML
+            lake update
+            lake exe cache get
+          fi
+          for p in "$GITHUB_WORKSPACE"/lean_problems/*/Proof.lean; do
+            prob=$(basename "$(dirname "$p")")
+            echo "Compiling $prob Proof.lean with -DwarningAsError=true..."
+            cp "$p" "/tmp/lean_gate/${prob}_Proof.lean"
+            lake env lean -DwarningAsError=true "/tmp/lean_gate/${prob}_Proof.lean"
+            cp "/tmp/lean_gate/${prob}_Proof.lean" "GateArtifacts/${prob}_Proof.lean"
+          done
+
+      - name: Upload clean-compiled proof artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: clean-lean-proofs
+          path: /tmp/lean_gate/GateArtifacts
+
+  independent_scorer:
+    needs: clean_compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download clean-compiled proofs
+        uses: actions/download-artifact@v4
+        with:
+          name: clean-lean-proofs
+          path: /tmp/gate_artifacts
+
+      - name: Install elan & pinned Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Cache Mathlib build & oleans
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/lean_gate_score/.lake
+          key: mathlib-v4.36.0-${{ hashFiles('.github/workflows/lean_verify.yml') }}
+
+      - name: Independent reference compile & transitive 3-axiom audit
+        run: |
+          mkdir -p /tmp/lean_gate_score
+          cd /tmp/lean_gate_score
+          if [ ! -f lakefile.toml ]; then
+            echo "leanprover/lean4:v4.36.0" > lean-toolchain
+            cat << 'TOML' > lakefile.toml
+          name = "scorer"
+          version = "0.1.0"
+
+          [[require]]
+          name = "mathlib"
+          git = "https://github.com/leanprover-community/mathlib4.git"
+          rev = "v4.36.0"
+          TOML
+            lake update
+            lake exe cache get
+          fi
+          python3 - << 'EOF'
+          import json, subprocess
+          from pathlib import Path
+
+          ws = Path("${{ github.workspace }}")
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for proof_copy in sorted(Path("/tmp/gate_artifacts").glob("*_Proof.lean")):
+              prob = proof_copy.name.removesuffix("_Proof.lean")
+              lock = json.loads((ws / "lean_problems" / prob / "LOCK.json").read_text(encoding="utf-8"))
+              thm = lock["target_theorem"]
+              audit_file = Path(f"/tmp/lean_gate_score/Audit_{prob}.lean")
+              src = proof_copy.read_text(encoding="utf-8")
+              audit_file.write_text(src + f"\n#print axioms {thm}\n", encoding="utf-8")
+              proc = subprocess.run(
+                  ["lake", "env", "lean", str(audit_file)],
+                  capture_output=True,
+                  text=True,
+                  check=True,
+              )
+              out = proc.stdout + "\n" + proc.stderr
+              print(f"AXIOM_OUTPUT {prob}:\n{out}")
+              if "does not depend on any axioms" not in out:
+                  for line in out.splitlines():
+                      if "depends on axioms:" in line:
+                          ax_part = line.split("depends on axioms:", 1)[1].strip()
+                          used = {a.strip().strip("[]") for a in ax_part.replace(",", " ").split() if a.strip()}
+                          bad = used - allowed
+                          if bad:
+                              raise SystemExit(f"DISALLOWED AXIOMS in {prob}: {bad}")
+              print(f"INDEPENDENT_SCORE_PASS {prob}")
+          EOF

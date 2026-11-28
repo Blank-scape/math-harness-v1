@@ -1,0 +1,10 @@
+{
+  "problem_id": "cal_erdos_317_counterexample",
+  "state": "PAUSED_YELLOW",
+  "best_open_sorries": 21,
+  "stagnant_rounds": 2,
+  "flat_open_rounds": 2,
+  "last_goal_state": "Line 29: \u22a2 \u00ac\u2200 (\u03b4 : Fin 4 \u2192 \u211a),\n      \u03b4 '' Set.univ \u2286 {-1, 0, 1} \u2192 |\u2211 k, \u03b4 k / (\u2191\u2191k + 1)| \u2260 0 \u2192 |\u2211 k, \u03b4 k / (\u2191\u2191k + 1)| > 1 / \u2191((Finset.Icc 1 4).lcm id)\nLine 30: h :\n  \u2200 (\u03b4 : Fin 4 \u2192 \u211a),\n    \u03b4 '' Set.univ \u2286 {-1, 0, 1} \u2192 |\u2211 k, \u03b4 k / (\u2191\u2191k + 1)| \u2260 0 \u2192 |\u2211 k, \u03b4 k / (\u2191\u2191k + 1)| > 1 / \u2191((Finset.Icc 1 4).lcm id)\n\u22a2 False\nLine 31: h :\n  \u2200 (\u03b4 : Fin 4 \u2192 \u211a),\n    \u03b4 '' Set.univ \u2286 {-1, 0, 1} \u2192 |\u2211 k, \u03b4 k / (\u2191\u2191k + 1)| \u2260 0 \u2192 |\u2211 k, \u03b4 k / (\u2191\u2191k + 1)| > 1 / \u2191((Finset.Icc 1 4).lcm id)\n\u03b4 : Fin 4 \u2192 \u211a :=\n  fun i =>\n    match \u2191i with\n    | 0 => 0\n    | 1 => 0\n    | 2 => 1\n    | x => -1\n\u22a2 False",
+  "receipt_sha256": "",
+  "updated_utc": "2026-11-28T12:09:01Z"
+}

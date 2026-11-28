@@ -1,0 +1,11 @@
+{
+  "problem_id": "cal_erdos_317_counterexample",
+  "split": "calibration",
+  "expected_outcome": "prove",
+  "target_theorem": "erdos_317.variants.counterexample",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "axle_environment": "lean-4.36.0",
+  "statement_sha256": "145653ce1f6b4276dc6d59559a18ee153bbe1acc79e0ad2163c7653357f70d2d",
+  "spec_sha256": "796cbe0905802fbec74bfaadf41bd004f2ec6ffbf154068c999259753fea7f74",
+  "axle_intake_compiled": true
+}

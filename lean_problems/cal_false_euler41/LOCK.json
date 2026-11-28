@@ -1,0 +1,11 @@
+{
+  "problem_id": "cal_false_euler41",
+  "split": "calibration",
+  "expected_outcome": "disprove",
+  "target_theorem": "cal_false_euler41",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "axle_environment": "lean-4.36.0",
+  "statement_sha256": "7933fc7505b6772b070f5a9fd254b7f6b13df70e05ef14149344877f9490fe29",
+  "spec_sha256": "90738f3e48be040db1738687071b8ecfe40291825ef2d60a85dbb15317aa02cf",
+  "axle_intake_compiled": true
+}

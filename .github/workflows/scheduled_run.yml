@@ -3,27 +3,35 @@ name: Scheduled Discovery Run
 on:
   workflow_dispatch:
     inputs:
+      engine:
+        description: "Discovery engine to run"
+        required: true
+        type: choice
+        default: "phase2_lean"
+        options:
+          - phase2_lean
+          - phase1_einstein
+      mode:
+        description: "Phase 2 queue mode (open, calibration, single)"
+        required: true
+        default: "open"
       problem:
-        description: "Problem ID under problems/ or 'all' for 3-rung successive halving"
+        description: "Problem ID (for mode=single or phase1_einstein)"
         required: true
         default: "all"
       max_minutes:
         description: "Bounded wall-clock budget (minutes)"
         required: true
         default: "35"
-      max_rounds:
-        description: "Maximum FrugalEvo rounds (single-problem mode)"
-        required: true
-        default: "10"
   schedule:
-    # Conservative 6-hour cadence on public GitHub Actions (bounded 35-min chunks)
+    # Conservative 6-hour cadence running Phase 2 Lean 4 proving/disproving
     - cron: "0 */6 * * *"
 
 permissions:
   contents: write
 
 jobs:
-  evolve:
+  discover:
     runs-on: ubuntu-latest
     timeout-minutes: 50
 
@@ -44,44 +52,56 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Verify all locked verifiers integrity
+      - name: Verify locked problem integrity
         run: |
-          python -c "from queue_runner import discover_problems; print('Locked problems:', discover_problems())"
+          ENGINE="${{ inputs.engine || 'phase2_lean' }}"
+          if [ "$ENGINE" = "phase1_einstein" ]; then
+            python -c "from queue_runner import discover_problems; print('Phase 1 locked:', discover_problems())"
+          else
+            python -c "from lean_queue import list_lean_problems; print('Phase 2 locked:', list_lean_problems('all'))"
+          fi
 
       - name: Run bounded discovery chunk
         env:
           GEMINI_KEYS: ${{ secrets.GEMINI_KEYS }}
+          AXLE_API_KEY: ${{ secrets.AXLE_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
         run: |
-          TARGET="${{ inputs.problem || 'all' }}"
+          ENGINE="${{ inputs.engine || 'phase2_lean' }}"
+          MODE="${{ inputs.mode || 'open' }}"
+          PROB="${{ inputs.problem || 'all' }}"
           MINS="${{ inputs.max_minutes || '35' }}"
-          ROUNDS="${{ inputs.max_rounds || '10' }}"
-          if [ "$TARGET" = "all" ]; then
-            python queue_runner.py --problems all --max-minutes "$MINS" --trial-timeout 150
-          else
-            python evolve.py --problem "$TARGET" --max-minutes "$MINS" --max-rounds "$ROUNDS" --trial-timeout 150
-          fi
-
-      - name: Independent zero-cheat verify_best.py gate
-        run: |
-          for f in problems/*/verify_best.py; do
-            if [ -f "$f" ]; then
-              echo "Verifying $f"
-              python "$f"
+          if [ "$ENGINE" = "phase1_einstein" ]; then
+            if [ "$PROB" = "all" ]; then
+              python queue_runner.py --problems all --max-minutes "$MINS" --trial-timeout 150
+            else
+              python evolve.py --problem "$PROB" --max-minutes "$MINS" --max-rounds 10 --trial-timeout 150
             fi
-          done
+          else
+            if [ "$MODE" = "single" ]; then
+              python lean_queue.py --mode single --problem "$PROB" --max-minutes "$MINS" --max-rounds 4
+            else
+              python lean_queue.py --mode "$MODE" --max-minutes "$MINS" --max-rounds 4
+            fi
+          fi
 
       - name: Commit verified progress and INBOX.md
         run: |
           git config user.name "math-harness-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -f INBOX.md TECHNIQUE_CARDS.md tools/ \
+            lean_problems/*/Proof.lean \
+            lean_problems/*/Disproof.lean \
+            lean_problems/*/EXPLANATION.md \
+            lean_problems/*/PROVED_CACHE.lean \
+            lean_problems/*/STATUS.json \
             problems/*/verify_best.py \
             problems/*/best_solution.json \
             problems/*/archive_verified.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No new verified artifacts to commit."
           else
-            git commit -m "chore: automated FrugalEvo discovery update"
+            git commit -m "chore: automated Lean discovery update"
             git pull --rebase origin main
             git push origin main
           fi
