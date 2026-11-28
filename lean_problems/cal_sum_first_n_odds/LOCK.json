@@ -1,0 +1,11 @@
+{
+  "problem_id": "cal_sum_first_n_odds",
+  "split": "calibration",
+  "expected_outcome": "prove",
+  "target_theorem": "cal_sum_first_n_odds",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "axle_environment": "lean-4.36.0",
+  "statement_sha256": "e9c7606e3520a15d9290520a47aca43a2ebbc4ad611f1416bb64c7f4c69f149d",
+  "spec_sha256": "9c35d68cd5e6ce88540c5e32c84f385502a83f6ccdecf623312a21858aba22ec",
+  "axle_intake_compiled": true
+}

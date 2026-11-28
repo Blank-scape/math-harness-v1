@@ -1,0 +1,11 @@
+{
+  "problem_id": "erdos_1093",
+  "split": "open",
+  "expected_outcome": "prove_or_disprove",
+  "target_theorem": "erdos_1093.parts.i",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "axle_environment": "lean-4.36.0",
+  "statement_sha256": "df8b2112b79717caff4c87aa44a2f7394d15b965847b4f726b6ed75b854280b2",
+  "spec_sha256": "692292237fb1bf711a8dcbe78d99cf906f15ebcb54312e644506dd6a0ab6632b",
+  "axle_intake_compiled": true
+}

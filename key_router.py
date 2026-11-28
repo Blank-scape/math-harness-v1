@@ -392,7 +392,12 @@ class KeyRouter:
             ]
         else:
             raw_candidates: list[tuple[str, str]] = [(default_model, thinking_override or default_thinking)]
-            for fb in GLOBAL_503_FALLBACKS:
+            fb_order = (
+                (("gemini-3.5-flash-lite", "high"), ("gemini-3.5-flash-lite", "medium"))
+                if lvl >= 1
+                else GLOBAL_503_FALLBACKS
+            )
+            for fb in fb_order:
                 if fb[0] != default_model:
                     raw_candidates.append(fb)
             # Skip models that recently tripped a global 503/timeout cooldown unless all are cooling.

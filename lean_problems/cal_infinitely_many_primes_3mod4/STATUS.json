@@ -1,0 +1,10 @@
+{
+  "problem_id": "cal_infinitely_many_primes_3mod4",
+  "state": "PAUSED_YELLOW",
+  "best_open_sorries": null,
+  "stagnant_rounds": 2,
+  "flat_open_rounds": 2,
+  "last_goal_state": "",
+  "receipt_sha256": "",
+  "updated_utc": "2026-11-28T11:54:16Z"
+}
