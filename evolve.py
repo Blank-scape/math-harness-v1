@@ -110,6 +110,10 @@ def export_verify_best(
     )
     out_path = problem_dir / "verify_best.py"
     out_path.write_text(script, encoding="utf-8")
+    (problem_dir / "best_solution.json").write_text(
+        json.dumps(solution_data, separators=(",", ":")),
+        encoding="utf-8",
+    )
 
     # Enforce <100-line skeptic verifier rule.
     line_count = len(script.splitlines())
@@ -394,6 +398,7 @@ def run_evolution(
             continue
 
         # Step C: Refine ONLY the winning strategy with hard 3-turn chat wipe + Luby budget.
+        # Note: omit previous_interaction_id so rotating across 8 projects never hits project-scoped 404s.
         trial_results.sort(key=lambda item: float(item[1].score), reverse=(scoring == "maximize"))
         win_prop, win_res, win_id = trial_results[0]
         win_tag = str(win_prop.get("strategy_tag", "winner"))
@@ -402,7 +407,6 @@ def run_evolution(
         last_diag = f"Verified score={current_score}. Stdout: {win_res.stdout_compact[:1000]}"
 
         refine_turns = min(HARD_TURN_WIPE_LIMIT, max(1, luby_budget))
-        prev_interaction_id: Optional[str] = None
         branch_improved = False
 
         for turn in range(1, refine_turns + 1):
@@ -420,10 +424,8 @@ def run_evolution(
                     refine_prompt,
                     system_instruction=frozen_system,
                     escalation_level=escalation_level,
-                    previous_interaction_id=prev_interaction_id,
                     max_output_tokens=16384,
                 )
-                prev_interaction_id = r_resp.interaction_id
                 refined_code = extract_python_code(r_resp.text)
             except Exception as exc:  # noqa: BLE001
                 red_events.append(f"- Refine `{win_tag}` turn {turn} failed: `{exc}`")

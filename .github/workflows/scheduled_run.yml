@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       problem:
-        description: "Problem ID under problems/"
+        description: "Problem ID under problems/ or 'all' for 3-rung successive halving"
         required: true
-        default: "no-three-in-line-75"
+        default: "all"
       max_minutes:
         description: "Bounded wall-clock budget (minutes)"
         required: true
         default: "35"
       max_rounds:
-        description: "Maximum FrugalEvo rounds"
+        description: "Maximum FrugalEvo rounds (single-problem mode)"
         required: true
         default: "10"
   schedule:
@@ -44,39 +44,44 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Verify locked verifier integrity
+      - name: Verify all locked verifiers integrity
         run: |
-          python -c "from pathlib import Path; from sandbox import verify_problem_lock; print(verify_problem_lock(Path('problems/${{ inputs.problem || 'no-three-in-line-75' }}')))"
+          python -c "from queue_runner import discover_problems; print('Locked problems:', discover_problems())"
 
-      - name: Run bounded FrugalEvo chunk
+      - name: Run bounded discovery chunk
         env:
           GEMINI_KEYS: ${{ secrets.GEMINI_KEYS }}
         run: |
-          python evolve.py \
-            --problem "${{ inputs.problem || 'no-three-in-line-75' }}" \
-            --max-minutes "${{ inputs.max_minutes || '35' }}" \
-            --max-rounds "${{ inputs.max_rounds || '10' }}" \
-            --trial-timeout 180
+          TARGET="${{ inputs.problem || 'all' }}"
+          MINS="${{ inputs.max_minutes || '35' }}"
+          ROUNDS="${{ inputs.max_rounds || '10' }}"
+          if [ "$TARGET" = "all" ]; then
+            python queue_runner.py --problems all --max-minutes "$MINS" --trial-timeout 150
+          else
+            python evolve.py --problem "$TARGET" --max-minutes "$MINS" --max-rounds "$ROUNDS" --trial-timeout 150
+          fi
 
       - name: Independent zero-cheat verify_best.py gate
         run: |
-          PROBLEM="${{ inputs.problem || 'no-three-in-line-75' }}"
-          if [ -f "problems/$PROBLEM/verify_best.py" ]; then
-            python "problems/$PROBLEM/verify_best.py"
-          fi
+          for f in problems/*/verify_best.py; do
+            if [ -f "$f" ]; then
+              echo "Verifying $f"
+              python "$f"
+            fi
+          done
 
       - name: Commit verified progress and INBOX.md
         run: |
           git config user.name "math-harness-bot"
           git config user.email "actions@users.noreply.github.com"
-          PROBLEM="${{ inputs.problem || 'no-three-in-line-75' }}"
           git add -f INBOX.md TECHNIQUE_CARDS.md tools/ \
-            "problems/$PROBLEM/verify_best.py" \
-            "problems/$PROBLEM/archive_verified.json" 2>/dev/null || true
+            problems/*/verify_best.py \
+            problems/*/best_solution.json \
+            problems/*/archive_verified.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No new verified artifacts to commit."
           else
-            git commit -m "chore($PROBLEM): automated FrugalEvo discovery update"
+            git commit -m "chore: automated FrugalEvo discovery update"
             git pull --rebase origin main
             git push origin main
           fi

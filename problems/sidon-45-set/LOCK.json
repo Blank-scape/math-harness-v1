@@ -1,0 +1,8 @@
+{
+  "problem_id": "sidon-45-set",
+  "scoring": "minimize",
+  "min_improvement": 1e-09,
+  "baseline_score": 0.5714285714285714,
+  "verifier_sha256": "948727dcd79ce061b2efdf0439cf839e1d79a391c6b7c9bd8565c4afdc913610",
+  "spec_sha256": "7eaffd7d00f1261cc81c76782436782d20376effaf5cc2fe476fc58cd611f1e8"
+}

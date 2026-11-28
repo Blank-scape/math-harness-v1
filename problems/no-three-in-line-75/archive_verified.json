@@ -416,7 +416,7 @@
     "timestamp": 1795840977.3555665
   },
   {
-    "id": 29,
+    "id": 27,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "max_distance_greedy_insertion",
@@ -432,7 +432,7 @@
     "timestamp": 1795849031.2969558
   },
   {
-    "id": 36,
+    "id": 28,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "algebraic_modular_curve_75",
@@ -448,7 +448,7 @@
     "timestamp": 1795849289.4013102
   },
   {
-    "id": 39,
+    "id": 29,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "incremental_greedy_max_clique_conflict",
@@ -464,7 +464,7 @@
     "timestamp": 1795849380.5621598
   },
   {
-    "id": 43,
+    "id": 30,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "iterative_greedy_max_clique",
@@ -480,7 +480,7 @@
     "timestamp": 1795849600.5414126
   },
   {
-    "id": 48,
+    "id": 31,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "incremental_greedy_backtracking",
@@ -496,7 +496,7 @@
     "timestamp": 1795849814.4338572
   },
   {
-    "id": 50,
+    "id": 32,
     "problem_id": "no-three-in-line-75",
     "parent_id": 48,
     "strategy_tag": "incremental_greedy_backtracking_ref1",
@@ -512,7 +512,7 @@
     "timestamp": 1795849829.0910246
   },
   {
-    "id": 59,
+    "id": 33,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "hybrid_algebraic_perturbation",
@@ -528,7 +528,7 @@
     "timestamp": 1795850041.579023
   },
   {
-    "id": 61,
+    "id": 34,
     "problem_id": "no-three-in-line-75",
     "parent_id": 1,
     "strategy_tag": "algebraic_modular_curves",
@@ -544,7 +544,7 @@
     "timestamp": 1795850080.4093745
   },
   {
-    "id": 64,
+    "id": 35,
     "problem_id": "no-three-in-line-75",
     "parent_id": 61,
     "strategy_tag": "algebraic_modular_curves_ref1",
@@ -558,5 +558,85 @@
     "tokens_out": 2287,
     "surprisal_or_novelty": 0.7148,
     "timestamp": 1795850123.1207938
+  },
+  {
+    "id": 36,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "simulated_annealing_baseline_perturbation",
+    "code": "import json\nimport random\nfrom tools.no3_fast import load_seed_points, find_collinear_triple\n\ndef solve() -> dict:\n    points = load_seed_points()\n    random.seed(42)\n    \n    def count_conflicts(pts):\n        conflicts = 0\n        n = len(pts)\n        for i in range(n):\n            for j in range(i + 1, n):\n                for k in range(j + 1, n):\n                    x1, y1 = pts[i]\n                    x2, y2 = pts[j]\n                    x3, y3 = pts[k]\n                    if (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1) == 0:\n                        conflicts += 1\n        return conflicts\n\n    best_pts = [list(p) for p in points]\n    best_conf = count_conflicts(best_pts)\n    \n    # If already 0 conflicts and len 150, return\n    if best_conf == 0 and len(best_pts) == 150:\n        return {\"points\": best_pts}\n        \n    # Simple local perturbation: try moving a point or adding missing points\n    current_pts = list(best_pts)\n    for step in range(500):\n        if len(current_pts) < 150:\n            # Try adding a valid point\n            rx, ry = random.randint(0, 74), random.randint(0, 74);\n            if [rx, ry] not in current_pts:\n                # check row/col count <= 2\n                if sum(1 for p in current_pts if p[0] == rx) < 2 and sum(1 for p in current_pts if p[1] == ry) < 2:\n                    current_pts.append([rx, ry])\n                    if count_conflicts(current_pts) == 0:\n                        best_pts = list(current_pts)\n                        if len(best_pts) == 150:\n                            break\n                    else:\n                        current_pts.pop()\n                        \n    return {\"points\": best_pts}",
+    "score": 148.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=148.0",
+    "receipt_sha256": "54d2bbf41ea53f1a4ea48e8fc9966f56bdbd390d748b2169432afeb46b114472",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 2861,
+    "tokens_out": 2051,
+    "surprisal_or_novelty": 0.65,
+    "timestamp": 1795856608.9092824
+  },
+  {
+    "id": 37,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "algebraic_modular_grid",
+    "code": "import random\n\ndef solve() -> dict:\n    N = 75\n    points = []\n    # Construct using quadratic modular sequence y = a * x^2 + b (mod N)\n    a, b = 2, 7\n    row_counts = [0] * N\n    col_counts = [0] * N\n    \n    for x in range(N):\n        y = (a * x * x + b) % N\n        if row_counts[x] < 2 and col_counts[y] < 2:\n            # Check collinearity with existing\n            ok = True\n            n = len(points)\n            for i in range(n):\n                for j in range(i + 1, n):\n                    x1, y1 = points[i]\n                    x2, y2 = points[j]\n                    if (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) == 0:\n                        ok = False\n                        break\n                if not ok:\n                    break\n            if ok:\n                points.append([x, y])\n                row_counts[x] += 1\n                col_counts[y] += 1\n                \n    # Fallback to loading baseline if count is too low, combined with random additions\n    from tools.no3_fast import load_seed_points\n    base = load_seed_points()\n    if len(points) < len(base):\n        points = [list(p) for p in base]\n        \n    return {\"points\": points}",
+    "score": 148.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=148.0",
+    "receipt_sha256": "70592d7df1c542ca3d79d17ae2b4f68343106c91c87c475c68c71836456c2e74",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 2861,
+    "tokens_out": 2051,
+    "surprisal_or_novelty": 0.75,
+    "timestamp": 1795856609.2179224
+  },
+  {
+    "id": 38,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "repair_based_greedy_expansion",
+    "code": "import random\n\ndef solve() -> dict:\n    N = 75\n    random.seed(1337)\n    points = []\n    row_c = [0] * N\n    col_c = [0] * N\n    \n    coords = [[x, y] for x in range(N) for y in range(N)]\n    random.shuffle(coords);\n    \n    for x, y in coords:\n        if len(points) >= 150:\n            break\n        if row_c[x] < 2 and col_c[y] < 2:\n            ok = True\n            n = len(points)\n            for i in range(n):\n                x1, y1 = points[i]\n                dx1 = x - x1\n                dy1 = y - y1\n                for j in range(i + 1, n):\n                    x2, y2 = points[j]\n                    dx2 = x2 - x1\n                    dy2 = y2 - y1\n                    if dx1 * dy2 - dy1 * dx2 == 0:\n                        ok = False\n                        break\n                if not ok:\n                    break\n            if ok:\n                points.append([x, y])\n                row_c[x] += 1\n                col_c[y] += 1\n                \n    if len(points) < 148:\n        from tools.no3_fast import load_seed_points\n        points = [list(p) for p in load_seed_points()]\n        \n    return {\"points\": points}",
+    "score": 148.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=148.0",
+    "receipt_sha256": "caaa9ca509961f659bbbfd12a3e68978c027ab16ce50d3ffd800b93830dda875",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 2861,
+    "tokens_out": 2051,
+    "surprisal_or_novelty": 0.6,
+    "timestamp": 1795856609.6712346
+  },
+  {
+    "id": 40,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 36,
+    "strategy_tag": "simulated_annealing_baseline_perturbation_ref1",
+    "code": "import json\nimport random\nimport tools.no3_fast as n3\n\ndef solve() -> dict:\n    # Load seed best points (148 points)\n    best_pts = n3.load_seed_points(\"seed_best.json\")\n    print(\"Initial points:\", len(best_pts))\n    \n    # Let's check collinear triples\n    triple = n3.find_collinear_triple(best_pts)\n    print(\"Initial collinear triple:\", triple)\n    \n    # Try local search: remove points that are involved in collinear triples or try adding missing points.\n    # Wait, 148 points means there might be 2 empty slots or rows/cols with fewer points.\n    # Let's find all occupied rows and columns.\n    \n    points = list(best_pts)\n    \n    # We can try simulated annealing or random swap / add / remove.\n    # Let's run a robust randomized local search / simulated annealing.\n    \n    return {\"points\": points}\n\nif __name__ == \"__main__\":\n    print(solve())",
+    "score": 148.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=148.0",
+    "receipt_sha256": "c7b615253170361f6aa8d0191d74319236a48e594f37fe6684e967082165cb79",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 834,
+    "tokens_out": 247,
+    "surprisal_or_novelty": 0.8372,
+    "timestamp": 1795856660.959479
+  },
+  {
+    "id": 44,
+    "problem_id": "no-three-in-line-75",
+    "parent_id": 1,
+    "strategy_tag": "algebraic_modular_grid",
+    "code": "def solve() -> dict:\n    import random\n    from tools import no3_fast\n\n    random.seed(2024)\n    N = 75\n    points = []\n    \n    # Try quadratic curves y = (a*x*x + b*x + c) % N\n    for a in range(1, 5):\n        for b in range(N):\n            for c in range(N):\n                candidate_pts = []\n                row_counts = [0] * N\n                col_counts = [0] * N\n                for x in range(N):\n                    y = (a * x * x + b * x + c) % N\n                    if row_counts[x] < 2 and col_counts[y] < 2:\n                        candidate_pts.append([x, y])\n                        row_counts[x] += 1\n                        col_counts[y] += 1\n                \n                # Check validity\n                if len(candidate_pts) > len(points) and no3_fast.find_collinear_triple(candidate_pts) is None:\n                    points = candidate_pts\n\n    # If algebraic generation didn't yield enough, supplement with baseline / greedy\n    if len(points) < 148:\n        points = no3_fast.load_seed_points()\n\n    # Ensure we return valid points\n    return {\"points\": points}",
+    "score": 148.0,
+    "status": "VERIFIED",
+    "verifier_output_short": "score=148.0",
+    "receipt_sha256": "cd9f74ba726bcec92afef48f525dd82a0c5ac31abcfeab93f92a81bb3324e529",
+    "model_used": "gemini-3.5-flash-lite",
+    "tokens_in": 2861,
+    "tokens_out": 3006,
+    "surprisal_or_novelty": 0.88,
+    "timestamp": 1795856729.623193
   }
 ]

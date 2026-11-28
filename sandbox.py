@@ -185,6 +185,11 @@ def run_candidate(
         if tools_dir is not None and tools_dir.exists():
             dst_tools = tmp_path / "tools"
             shutil.copytree(tools_dir, dst_tools, dirs_exist_ok=True)
+        # Expose read-only seed copies of baseline/best solutions if present.
+        for src_name, dst_name in (("baseline.json", "seed_baseline.json"), ("best_solution.json", "seed_best.json")):
+            src_file = problem_dir / src_name
+            if src_file.exists():
+                shutil.copy2(src_file, tmp_path / dst_name)
 
         solution_out = tmp_path / "solution.json"
         env_cand = _isolated_env({"MATH_HARNESS_OUT": str(solution_out)})

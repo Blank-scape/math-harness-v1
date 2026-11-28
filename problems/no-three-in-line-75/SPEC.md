@@ -27,6 +27,12 @@ A valid 149-point construction improves the public lower bound; 150 points settl
 - Output must be a JSON-serializable Python `dict` with key `"points"`:
   - `points`: list of 1 to 150 distinct `[x, y]` integer pairs (`int`, not `bool` or `float`), with `0 <= x, y <= 74`.
 
+## Sandbox Seed & Helpers
+
+Inside the isolated execution directory, read-only files and utilities are available:
+- `seed_baseline.json` (148-point Prellberg baseline) and `seed_best.json` (current best verified solution).
+- `tools.no3_fast` (`load_seed_points`, `find_collinear_triple`, `candidate_is_free`, `canonical_line`) for fast exact-integer O(N^2) line hashing and local-search perturbations.
+
 ## Candidate Script Contract
 
 Write a standalone Python script that defines:
@@ -37,4 +43,4 @@ def solve() -> dict:
     ...
 ```
 
-The script may use any Python standard library modules (or `numpy` if available), and may inspect/build helper utilities in `tools/` if provided, but MUST return deterministic or seeded reproducible results within the sandbox time budget (default <= 300s). Do NOT import or modify `verifier.py`.
+The script may use Python standard library modules, `numpy` (if available), `seed_best.json`/`seed_baseline.json`, and `tools.*`, and MUST return deterministic or seeded reproducible results within the sandbox time budget. Do NOT import or modify `verifier.py`.
