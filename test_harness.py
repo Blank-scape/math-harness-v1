@@ -12,6 +12,7 @@ from pathlib import Path
 from archive import Archive
 from evolve import run_evolution
 from key_router import AllKeysExhaustedError, KeyRouter, load_gemini_keys
+from queue_runner import discover_problems, run_successive_halving
 from sandbox import VerifierTamperError, cliff_compact, run_candidate, verify_problem_lock
 
 PROBLEM_ID = "no-three-in-line-75"
@@ -124,6 +125,40 @@ def test_env_keys_and_circuit_breaker() -> None:
             f"key={ping_resp.key_id}, {ping_resp.latency_ms}ms)."
         )
 
+    # Model-level 503 skip test: 2 keys hitting 503 on gemini-3.8-flash should skip it for 5m without exhausting keys.
+    with tempfile.TemporaryDirectory() as tmp:
+        now_box = [5000.0]
+        seen_models: list[str] = []
+
+        def model_503_factory(api_key: str):
+            class _Interactions:
+                def create(self, **kwargs):
+                    seen_models.append(kwargs["model"])
+                    if kwargs["model"] == "gemini-3.8-flash":
+                        raise _FakeRateLimitError(503, "503 UNAVAILABLE")
+                    return _FakeInteraction()
+
+            class _Client:
+                interactions = _Interactions()
+
+            return _Client()
+
+        m_router = KeyRouter(
+            db_path=Path(tmp) / "m503.db",
+            keys=["mk_1", "mk_2", "mk_3", "mk_4"],
+            client_factory=model_503_factory,
+            clock=lambda: now_box[0],
+        )
+        r_m1 = m_router.generate("q1")
+        assert r_m1.model == "gemini-3.5-flash-lite"
+        # Next call within 5 min should go straight to gemini-3.5-flash-lite without hitting gemini-3.8-flash again.
+        before = len(seen_models)
+        r_m2 = m_router.generate("q2")
+        assert r_m2.model == "gemini-3.5-flash-lite"
+        assert seen_models[before:] == ["gemini-3.5-flash-lite"]
+        assert len(m_router.healthy_key_ids()) == 4, "No keys should be stuck in 15m cooldown"
+        print("  -> Model-level 503 5-min skip test PASSED.")
+
 
 def test_sandbox_mechanical_rejections() -> None:
     print("[2/4] Testing sandbox mechanical rejections (broken, infinite loop, tamper, CliffCompaction)...")
@@ -163,11 +198,75 @@ def test_sandbox_mechanical_rejections() -> None:
     assert compacted.startswith("A" * 2000)
     assert compacted.endswith("Z" * 4000)
     assert "CLIFF_COMPACTED" in compacted
-    print("  -> Sandbox mechanical rejection & tamper tests PASSED.")
+
+    # Seed injection + tools/no3_fast.py + all 3 locked problems check
+    locked = discover_problems(Path("problems"))
+    assert set(locked) >= {"no-three-in-line-75", "sidon-45-set", "two-deletion-code-16"}, locked
+    tool_seed_code = (
+        "from tools.no3_fast import load_seed_points, find_collinear_triple\n"
+        "def solve():\n"
+        "    pts = load_seed_points(prefer_best=False)\n"
+        "    assert len(pts) == 148\n"
+        "    assert find_collinear_triple(pts) is None\n"
+        "    return {'points': [list(p) for p in pts]}\n"
+    )
+    res_tool = run_candidate(PROBLEM_ID, tool_seed_code, timeout_s=20)
+    assert res_tool.status == "VERIFIED" and res_tool.score == 148.0, res_tool
+    print("  -> Sandbox mechanical rejection, seed injection, no3_fast & tamper tests PASSED.")
+
+
+def test_queue_successive_halving_mocked() -> None:
+    print("[3/5] Testing 3-rung successive halving queue_runner across 3 locked problems...")
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        probs = tmp_path / "problems"
+        shutil.copytree("problems", probs)
+        # Seed baseline-wrapping mock responses per problem from seed_baseline.json
+        code_wrap = (
+            "```python\n"
+            "import json\n"
+            "def solve():\n"
+            "    return json.load(open('seed_baseline.json'))\n"
+            "```"
+        )
+        prop = [{
+            "strategy_tag": "seed_wrap",
+            "hypothesis": "read seed_baseline",
+            "trigger": "always",
+            "anti_conditions": "none",
+            "novelty_score": 0.5,
+            "code": "import json\ndef solve():\n    return json.load(open('seed_baseline.json'))\n",
+        }]
+
+        def q_factory(api_key: str):
+            class _I:
+                def create(self, **kw):
+                    txt = json.dumps(prop) if "Propose" in kw["input"] else code_wrap
+                    return type("R", (), {"id": "qid", "output_text": txt, "usage": _FakeUsage()})()
+
+            return type("C", (), {"interactions": _I()})()
+
+        q_router = KeyRouter(db_path=tmp_path / "q.db", keys=["qk1", "qk2"], client_factory=q_factory)
+        q_res = run_successive_halving(
+            problems=["no-three-in-line-75", "sidon-45-set", "two-deletion-code-16"],
+            max_minutes=3.0,
+            trial_timeout_s=30,
+            db_path=tmp_path / "q.db",
+            problems_root=probs,
+            runs_root=tmp_path / "runs",
+            tools_dir=Path("tools"),
+            inbox_path=tmp_path / "INBOX.md",
+            steer_path=Path("STEER.md"),
+            router=q_router,
+        )
+        assert len(q_res["rung2_promoted"]) == 2
+        assert len(q_res["rung3_promoted"]) == 1
+        assert (tmp_path / "INBOX.md").exists()
+        print(f"  -> 3-rung successive halving PASSED (promoted: {q_res['rung2_promoted']} -> {q_res['rung3_promoted']}).")
 
 
 def test_evolve_three_iterations() -> None:
-    print("[3/4] Running 3 real end-to-end FrugalEvo iterations on no-three-in-line-75...")
+    print("[4/5] Running 3 real end-to-end FrugalEvo iterations on no-three-in-line-75...")
     summary = run_evolution(
         problem_id=PROBLEM_ID,
         max_minutes=6.0,
@@ -180,7 +279,7 @@ def test_evolve_three_iterations() -> None:
 
 
 def test_outputs_and_artifacts() -> None:
-    print("[4/4] Verifying state.db, SHA-256 receipts, verify_best.py, and INBOX.md...")
+    print("[5/5] Verifying state.db, SHA-256 receipts, verify_best.py, and INBOX.md...")
     assert Path("state.db").exists(), "state.db missing"
     archive = Archive(db_path=Path("state.db"))
     best = archive.best_verified(PROBLEM_ID, scoring="maximize")
@@ -208,6 +307,7 @@ def test_outputs_and_artifacts() -> None:
 def main() -> None:
     test_env_keys_and_circuit_breaker()
     test_sandbox_mechanical_rejections()
+    test_queue_successive_halving_mocked()
     test_evolve_three_iterations()
     test_outputs_and_artifacts()
     print("\nALL PHASE 1 SMOKE TESTS PASSED.")

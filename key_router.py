@@ -146,6 +146,7 @@ class KeyRouter:
                 self._key_order.append(kid)
 
         self._rr_cursor = 0
+        self._model_cooldowns: dict[str, float] = {}
         self._init_db()
 
     @contextmanager
@@ -384,15 +385,19 @@ class KeyRouter:
         """Execute an Interactions API call with cheap-first routing and 429/503 rotation."""
         lvl = max(0, min(escalation_level, len(ESCALATION_LADDER) - 1))
         default_model, default_thinking = ESCALATION_LADDER[lvl]
+        now = self.clock()
         if model_override:
             candidate_models: list[tuple[str, str]] = [
                 (model_override, thinking_override or default_thinking)
             ]
         else:
-            candidate_models = [(default_model, thinking_override or default_thinking)]
+            raw_candidates: list[tuple[str, str]] = [(default_model, thinking_override or default_thinking)]
             for fb in GLOBAL_503_FALLBACKS:
                 if fb[0] != default_model:
-                    candidate_models.append(fb)
+                    raw_candidates.append(fb)
+            # Skip models that recently tripped a global 503/timeout cooldown unless all are cooling.
+            active = [m for m in raw_candidates if self._model_cooldowns.get(m[0], 0.0) <= now]
+            candidate_models = active or raw_candidates
 
         last_error: Optional[Exception] = None
         # Allow enough attempts for key rotation + global-503 model fallback.
@@ -494,6 +499,8 @@ class KeyRouter:
                     if is_503_or_timeout:
                         model_503_keys.add(kid)
                         if len(model_503_keys) >= min(2, len(healthy)) and model_idx + 1 < len(candidate_models):
+                            if not model_override:
+                                self._model_cooldowns[model] = self.clock() + 300.0
                             model_idx += 1
                             model_503_keys.clear()
                     continue

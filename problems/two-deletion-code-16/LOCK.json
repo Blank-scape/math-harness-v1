@@ -1,0 +1,8 @@
+{
+  "problem_id": "two-deletion-code-16",
+  "scoring": "maximize",
+  "min_improvement": 1.0,
+  "baseline_score": 208.0,
+  "verifier_sha256": "289b463935efa89440d977cc2e6da1c28e3fcf6c1ea208eb26b26e50c9fa8d84",
+  "spec_sha256": "9e660b3e06de752706a7afd76f48d34e20c1b82e223e2f63244ac1f61f99ba3b"
+}
