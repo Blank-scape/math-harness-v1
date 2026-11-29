@@ -27,6 +27,7 @@ jobs:
         id: scan
         run: |
           python - << 'EOF'
+          import os
           from pathlib import Path
           from lean_guard import check_statement_preserved, scan_candidate_source, verify_lean_lock
 
@@ -46,7 +47,7 @@ jobs:
               if not ok:
                   raise SystemExit(f"SIGNATURE REJECT {p}: {msg}")
               print(f"PRE_KERNEL_OK {pdir.name}: {msg}")
-          with open("${{ env.GITHUB_OUTPUT }}", "a", encoding="utf-8") as out:
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"has_proofs={'true' if proofs else 'false'}\n")
           EOF
 
@@ -149,6 +150,7 @@ jobs:
           fi
           python3 - << 'EOF'
           import json, subprocess
+          import os
           from pathlib import Path
 
           ws = Path("${{ github.workspace }}")
