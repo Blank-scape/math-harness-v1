@@ -5,7 +5,7 @@
   "target_theorem": "cal_sum_first_n_odds",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "axle_environment": "lean-4.36.0",
-  "statement_sha256": "e9c7606e3520a15d9290520a47aca43a2ebbc4ad611f1416bb64c7f4c69f149d",
-  "spec_sha256": "9c35d68cd5e6ce88540c5e32c84f385502a83f6ccdecf623312a21858aba22ec",
+  "statement_sha256": "d0a4bd33610f8d7120d966046826a8990923e76c60b2331c403269dfb8ca7339",
+  "spec_sha256": "f5b410c4d2b3a89d74bb885a2fd3baaf682d335aaeda95d14e38c68bed739c45",
   "axle_intake_compiled": true
 }
