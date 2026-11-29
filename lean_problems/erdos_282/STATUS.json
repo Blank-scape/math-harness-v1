@@ -1,9 +1,10 @@
 {
   "problem_id": "erdos_282",
-  "split": "open",
   "state": "OPEN",
   "best_open_sorries": null,
-  "stagnant_rounds": 0,
+  "stagnant_rounds": 1,
   "flat_open_rounds": 0,
-  "updated_utc": "2026-11-28T11:35:55Z"
+  "last_goal_state": "",
+  "receipt_sha256": "",
+  "updated_utc": "2026-11-29T10:55:15Z"
 }
