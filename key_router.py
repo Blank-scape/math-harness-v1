@@ -128,7 +128,7 @@ class KeyRouter:
             lambda api_key: genai.Client(
                 api_key=api_key,
                 http_options=types.HttpOptions(
-                    timeout=45_000,
+                    timeout=120_000,
                     retry_options=types.HttpRetryOptions(attempts=1),
                 ),
             )
