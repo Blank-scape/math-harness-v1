@@ -40,15 +40,30 @@ Non-negotiable rules:
 
 
 def extract_lean_code(text: str) -> str:
-    """Extract Lean 4 code block from LLM output."""
-    m = re.search(r"```(?:lean4?|lean)\s*([\s\S]*?)```", text, re.I)
-    if m:
-        return m.group(1).strip() + "\n"
-    m_any = re.search(r"```\s*([\s\S]*?)```", text)
-    if m_any and ("theorem " in m_any.group(1) or "import " in m_any.group(1)):
-        return m_any.group(1).strip() + "\n"
-    if "import Mathlib" in text and "theorem " in text:
-        return text.strip() + "\n"
+    """Extract Lean 4 code block from LLM output, stripping any prose before `import`."""
+    def _clean(raw: str) -> str:
+        m_imp = re.search(r"(?m)^[ \t]*import\s+\S+", raw)
+        if m_imp:
+            return raw[m_imp.start():].strip() + "\n"
+        idx = raw.find("import Mathlib")
+        if idx != -1:
+            return raw[idx:].strip() + "\n"
+        return raw.strip() + "\n"
+
+    lean_blocks = re.findall(r"```(?:lean4?|lean)\s*([\s\S]*?)```", text, re.I)
+    if lean_blocks:
+        for blk in reversed(lean_blocks):
+            if "theorem " in blk or "import " in blk:
+                return _clean(blk)
+        return _clean(lean_blocks[-1])
+
+    any_blocks = re.findall(r"```\s*([\s\S]*?)```", text)
+    for blk in reversed(any_blocks):
+        if "theorem " in blk or "import " in blk:
+            return _clean(blk)
+
+    if "import " in text and "theorem " in text:
+        return _clean(text)
     raise ValueError("No Lean code block found in LLM response")
 
 
