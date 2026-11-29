@@ -89,15 +89,10 @@ jobs:
         run: |
           git config user.name "math-harness-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add -f INBOX.md TECHNIQUE_CARDS.md tools/ \
-            lean_problems/*/Proof.lean \
-            lean_problems/*/Disproof.lean \
-            lean_problems/*/EXPLANATION.md \
-            lean_problems/*/PROVED_CACHE.lean \
-            lean_problems/*/STATUS.json \
-            problems/*/verify_best.py \
-            problems/*/best_solution.json \
-            problems/*/archive_verified.json 2>/dev/null || true
+          shopt -s nullglob
+          for target in INBOX.md TECHNIQUE_CARDS.md tools/ lean_problems/*/Proof.lean lean_problems/*/Disproof.lean lean_problems/*/EXPLANATION.md lean_problems/*/PROVED_CACHE.lean lean_problems/*/STATUS.json problems/*/verify_best.py problems/*/best_solution.json problems/*/archive_verified.json; do
+            [ -e "$target" ] && git add -f "$target"
+          done
           if git diff --cached --quiet; then
             echo "No new verified artifacts to commit."
           else
