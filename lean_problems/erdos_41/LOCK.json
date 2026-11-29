@@ -5,7 +5,7 @@
   "target_theorem": "erdos_41",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "axle_environment": "lean-4.36.0",
-  "statement_sha256": "67624d6fc100e048125b1bc11b4c73ed9db8a1061079275db450ac099541ab60",
-  "spec_sha256": "75052fb9279bba8ad885643ae19de81a50ed86bb76f3814c1c83627f19afc184",
+  "statement_sha256": "7a7e5f3f8bbda40add7ce9aa41cc5a5f4cc7910e21fd0327ba7e5d73bf5aed51",
+  "spec_sha256": "2a2f5028c3a34567f2e51f966911d8ee05f07c41f58c34273f02b91e61e47e81",
   "axle_intake_compiled": true
 }

@@ -5,7 +5,7 @@
   "target_theorem": "cal_false_euler41",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "axle_environment": "lean-4.36.0",
-  "statement_sha256": "7933fc7505b6772b070f5a9fd254b7f6b13df70e05ef14149344877f9490fe29",
-  "spec_sha256": "90738f3e48be040db1738687071b8ecfe40291825ef2d60a85dbb15317aa02cf",
+  "statement_sha256": "0937ba2a722fe04e52162a0de399e40eeecde838a8b056ea518a13e3210a6c12",
+  "spec_sha256": "f727620d5706dcdd0ae9962a3ebbefaedf22f0501b41cf8840547bacf6b38803",
   "axle_intake_compiled": true
 }
