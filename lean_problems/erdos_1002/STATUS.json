@@ -1,10 +1,10 @@
 {
   "problem_id": "erdos_1002",
   "state": "OPEN",
-  "best_open_sorries": 1,
-  "stagnant_rounds": 1,
-  "flat_open_rounds": 1,
-  "last_goal_state": "Line 17: x\u271d : Sort u_1\nTendsto : x\u271d\n\u22a2 \u00ac\u2203 g, Monotone g \u2227 sorry \u2227 sorry \u2227 \u2200 (c : \u211d), sorry\nLine 18: x\u271d : Sort u_1\nTendsto : x\u271d\nh : \u2203 g, Monotone g \u2227 sorry \u2227 sorry \u2227 \u2200 (c : \u211d), sorry\n\u22a2 False\nLine 19: x\u271d : Sort u_1\nTendsto : x\u271d\ng : \u211d \u2192 \u211d\nh_mono : Monotone g\nh_bot : sorry\nh_top : sorry\nh_lim : \u2200 (c : \u211d), sorry\n\u22a2 False",
+  "best_open_sorries": 10,
+  "stagnant_rounds": 0,
+  "flat_open_rounds": 0,
+  "last_goal_state": "Line 62: \u22a2 \u2203 g,\n    Monotone g \u2227\n      Filter.Tendsto g Filter.atBot (\ud835\udcdd 0) \u2227\n        Filter.Tendsto g Filter.atTop (\ud835\udcdd 1) \u2227\n          \u2200 (c : \u211d),\n            Filter.Tendsto\n              (fun n =>\n                (MeasureTheory.volume\n                    {\u03b1 |\n                      \u03b1 \u2208 Set.Ioo 0 1 \u2227\n                        (fun \u03b1 n => 1 / Real.log \u2191n * \u2211 k \u2208 Finset.Icc 1 n, (1 / 2 - Int.fract (\u03b1 * \u2191k))) \u03b1 n \u2264\n                          c}).toReal)\n              Filter.atTop (\ud835\udcdd (g c))\nLine 63: \u22a2 \u2203 g,\n    Monotone g \u2227\n      Filter.Tendsto g Filter.atBot (\ud835\udcdd 0) \u2227\n        Filter.Tendsto g Filter.atTop \n...[CLIFF_COMPACTED 254 CHARS]...\n1 n, (1 / 2 - Int.fract (\u03b1 * \u2191k))) \u03b1 n \u2264\n                          c}).toReal)\n              Filter.atTop (\ud835\udcdd (g c))\nLine 64: \u22a2 \u2203 g,\n    Monotone g \u2227\n      Filter.Tendsto g Filter.atBot (\ud835\udcdd 0) \u2227\n        Filter.Tendsto g Filter.atTop (\ud835\udcdd 1) \u2227\n          \u2200 (c : \u211d),\n            Filter.Tendsto\n              (fun n =>\n                (MeasureTheory.volume\n                ",
   "receipt_sha256": "",
-  "updated_utc": "2026-11-29T13:03:30Z"
+  "updated_utc": "2026-11-29T18:41:13Z"
 }
