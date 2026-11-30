@@ -2,9 +2,9 @@
   "problem_id": "erdos_1093",
   "state": "OPEN",
   "best_open_sorries": null,
-  "stagnant_rounds": 4,
+  "stagnant_rounds": 2,
   "flat_open_rounds": 0,
   "last_goal_state": "",
   "receipt_sha256": "",
-  "updated_utc": "2026-11-30T13:03:37Z"
+  "updated_utc": "2026-11-30T19:00:47Z"
 }
