@@ -1,18 +1,18 @@
 # Daily Steering Inbox (Phase 2 — Lean 4.36.0 Prover & Disprover)
 
-- **Updated (UTC):** 2026-11-30T07:25:09Z
+- **Updated (UTC):** 2026-11-30T13:03:37Z
 - **Leanstral Status:** `labs-leanstral-1-5-1 retired/unavailable (51 active models); 8-key Gemini primary + magistral-medium-latest fallback`
-- **API Usage:** 15/21 calls | in=25266 out=9022 cached=0 | cache_cliff_warnings=0
+- **API Usage:** 5/22 calls | in=9172 out=3416 cached=0 | cache_cliff_warnings=0
 
 ## Scoreboard
 | Problem | Split | State | Open Sorries | Signal |
 |---|---|---|---:|---:|
-| `erdos_1002` | open | **OPEN** | 21 | 50.5 |
-| `erdos_1093` | open | **OPEN** | 1 | 60.0 |
+| `erdos_1002` | open | **OPEN** | - | 50.0 |
+| `erdos_1093` | open | **OPEN** | - | 50.0 |
 | `erdos_282` | open | **OPEN** | - | 50.0 |
-| `erdos_288` | open | **OPEN** | 18 | 50.6 |
-| `erdos_307` | open | **OPEN** | 9 | 51.1 |
-| `erdos_41` | open | **OPEN** | 7 | 51.4 |
+| `erdos_288` | open | **OPEN** | 17 | 50.6 |
+| `erdos_307` | open | **OPEN** | - | 50.0 |
+| `erdos_41` | open | **OPEN** | - | 50.0 |
 
 ## Green — Verified Lean Proofs & Kernel Disproofs
 - No new proofs or disproofs verified yet.
@@ -21,23 +21,23 @@
 - No paused lanes.
 
 ## Red / Active Open Lanes
-- `erdos_1002` still `OPEN` (open_sorries=21, stagnant=0).
-- `erdos_1093` still `OPEN` (open_sorries=1, stagnant=0).
+- `erdos_1002` still `OPEN` (open_sorries=None, stagnant=2).
+- `erdos_1093` still `OPEN` (open_sorries=None, stagnant=4).
 - `erdos_282` still `OPEN` (open_sorries=None, stagnant=1).
-- `erdos_288` still `OPEN` (open_sorries=18, stagnant=1).
-- `erdos_307` still `OPEN` (open_sorries=9, stagnant=0).
-- `erdos_41` still `OPEN` (open_sorries=7, stagnant=0).
+- `erdos_288` still `OPEN` (open_sorries=17, stagnant=0).
+- `erdos_307` still `OPEN` (open_sorries=None, stagnant=1).
+- `erdos_41` still `OPEN` (open_sorries=None, stagnant=1).
 
 ## Successive Halving Log
-- **Rung 1 (Probe)** `erdos_1002`: `OPEN` (rounds=1, sorries=21, signal=50.5)
+- **Rung 1 (Probe)** `erdos_1002`: `OPEN` (rounds=1, sorries=8, signal=51.2)
 - **Rung 1 (Probe)** `erdos_1093`: `OPEN` (rounds=1, sorries=3, signal=53.3)
 - **Rung 1 (Probe)** `erdos_282`: `OPEN` (rounds=1, sorries=None, signal=50.0)
-- **Rung 1 (Probe)** `erdos_288`: `OPEN` (rounds=1, sorries=5, signal=52.0)
-- **Rung 1 (Probe)** `erdos_307`: `OPEN` (rounds=1, sorries=9, signal=51.1)
-- **Rung 1 (Probe)** `erdos_41`: `OPEN` (rounds=1, sorries=7, signal=51.4)
-- **Rung 2 (Promoted)** `erdos_1093`: `OPEN` (rounds=2, sorries=5, signal=52.0)
-- **Rung 2 (Promoted)** `erdos_288`: `OPEN` (rounds=2, sorries=18, signal=50.6)
-- **Rung 3 (Deep Focus)** `erdos_1093`: `OPEN` (rounds=4, sorries=1, signal=60.0)
+- **Rung 1 (Probe)** `erdos_288`: `OPEN` (rounds=1, sorries=17, signal=50.6)
+- **Rung 1 (Probe)** `erdos_307`: `OPEN` (rounds=1, sorries=None, signal=50.0)
+- **Rung 1 (Probe)** `erdos_41`: `OPEN` (rounds=1, sorries=None, signal=50.0)
+- **Rung 2 (Promoted)** `erdos_1093`: `OPEN` (rounds=2, sorries=None, signal=50.0)
+- **Rung 2 (Promoted)** `erdos_1002`: `OPEN` (rounds=2, sorries=None, signal=50.0)
+- **Rung 3 (Deep Focus)** `erdos_1093`: `OPEN` (rounds=4, sorries=None, signal=50.0)
 
 ## Ready-to-Paste Blind Audit Prompt (Fresh Gemini App Account)
 ```text
