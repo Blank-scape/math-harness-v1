@@ -1,42 +1,42 @@
 # Daily Steering Inbox (Phase 2 — Lean 4.36.0 Prover & Disprover)
 
-- **Updated (UTC):** 2026-11-29T18:54:07Z
+- **Updated (UTC):** 2026-11-30T01:06:21Z
 - **Leanstral Status:** `labs-leanstral-1-5-1 retired/unavailable (51 active models); 8-key Gemini primary + magistral-medium-latest fallback`
-- **API Usage:** 14/20 calls | in=23022 out=9553 cached=0 | cache_cliff_warnings=0
+- **API Usage:** 14/21 calls | in=22904 out=8218 cached=0 | cache_cliff_warnings=1
 
 ## Scoreboard
 | Problem | Split | State | Open Sorries | Signal |
 |---|---|---|---:|---:|
-| `erdos_1002` | open | **OPEN** | 10 | 51.0 |
-| `erdos_1093` | open | **OPEN** | - | 50.0 |
+| `erdos_1002` | open | **OPEN** | 16 | 50.6 |
+| `erdos_1093` | open | **PAUSED_YELLOW** | 1 | 35.0 |
 | `erdos_282` | open | **OPEN** | - | 50.0 |
-| `erdos_288` | open | **OPEN** | 19 | 50.5 |
-| `erdos_307` | open | **OPEN** | 25 | 50.4 |
-| `erdos_41` | open | **PAUSED_YELLOW** | 10 | 26.0 |
+| `erdos_288` | open | **OPEN** | 14 | 50.7 |
+| `erdos_307` | open | **OPEN** | 10 | 51.0 |
+| `erdos_41` | open | **OPEN** | 7 | 51.4 |
 
 ## Green — Verified Lean Proofs & Kernel Disproofs
 - No new proofs or disproofs verified yet.
 
 ## Yellow — Paused Lanes (Needs 1-Sentence Hint in `STEER.md`)
-- `erdos_41` paused (flat/stagnant; open_sorries=10). Goal: `Line 58: A : Set ℕ | h_triple : Erdos41.NtupleCondition A 3 | h_infinite : A.Infinite | ⊢ Filter.liminf (fun N => ↑(A ∩ Set.Icc 1 N).ncard / ↑N ^ (1 / 3)) Filter.atTop = 0 | Line 59: A : Set ℕ | h_triple : Erdos41.Ntuple` — Add a 1-sentence hint in `STEER.md`.
+- `erdos_1093` paused (flat/stagnant; open_sorries=1). Goal: `ERRORS: | -:41:0: error: unexpected end of input` — Add a 1-sentence hint in `STEER.md`.
 
 ## Red / Active Open Lanes
-- `erdos_1002` still `OPEN` (open_sorries=10, stagnant=0).
-- `erdos_1093` still `OPEN` (open_sorries=None, stagnant=2).
+- `erdos_1002` still `OPEN` (open_sorries=16, stagnant=0).
 - `erdos_282` still `OPEN` (open_sorries=None, stagnant=1).
-- `erdos_288` still `OPEN` (open_sorries=19, stagnant=0).
-- `erdos_307` still `OPEN` (open_sorries=25, stagnant=0).
+- `erdos_288` still `OPEN` (open_sorries=14, stagnant=1).
+- `erdos_307` still `OPEN` (open_sorries=10, stagnant=0).
+- `erdos_41` still `OPEN` (open_sorries=7, stagnant=0).
 
 ## Successive Halving Log
-- **Rung 1 (Probe)** `erdos_1002`: `OPEN` (rounds=1, sorries=10, signal=51.0)
+- **Rung 1 (Probe)** `erdos_1002`: `OPEN` (rounds=1, sorries=16, signal=50.6)
 - **Rung 1 (Probe)** `erdos_1093`: `OPEN` (rounds=1, sorries=6, signal=51.7)
 - **Rung 1 (Probe)** `erdos_282`: `OPEN` (rounds=1, sorries=None, signal=50.0)
-- **Rung 1 (Probe)** `erdos_288`: `OPEN` (rounds=1, sorries=19, signal=50.5)
-- **Rung 1 (Probe)** `erdos_307`: `OPEN` (rounds=1, sorries=25, signal=50.4)
-- **Rung 1 (Probe)** `erdos_41`: `OPEN` (rounds=1, sorries=8, signal=51.2)
-- **Rung 2 (Promoted)** `erdos_1093`: `OPEN` (rounds=2, sorries=None, signal=50.0)
-- **Rung 2 (Promoted)** `erdos_41`: `OPEN` (rounds=2, sorries=3, signal=53.3)
-- **Rung 3 (Deep Focus)** `erdos_41`: `PAUSED_YELLOW` (rounds=3, sorries=10, signal=26.0)
+- **Rung 1 (Probe)** `erdos_288`: `OPEN` (rounds=1, sorries=5, signal=52.0)
+- **Rung 1 (Probe)** `erdos_307`: `OPEN` (rounds=1, sorries=10, signal=51.0)
+- **Rung 1 (Probe)** `erdos_41`: `OPEN` (rounds=1, sorries=7, signal=51.4)
+- **Rung 2 (Promoted)** `erdos_288`: `OPEN` (rounds=2, sorries=14, signal=50.7)
+- **Rung 2 (Promoted)** `erdos_1093`: `OPEN` (rounds=2, sorries=9, signal=51.1)
+- **Rung 3 (Deep Focus)** `erdos_1093`: `PAUSED_YELLOW` (rounds=3, sorries=1, signal=35.0)
 
 ## Ready-to-Paste Blind Audit Prompt (Fresh Gemini App Account)
 ```text
