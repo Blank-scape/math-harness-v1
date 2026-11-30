@@ -6,5 +6,5 @@
   "flat_open_rounds": 0,
   "last_goal_state": "Line 58: A : Set \u2115\nh_triple : Erdos41.NtupleCondition A 3\nh_infinite : A.Infinite\n\u22a2 Filter.liminf (fun N => \u2191(A \u2229 Set.Icc 1 N).ncard / \u2191N ^ (1 / 3)) Filter.atTop = 0\nLine 59: A : Set \u2115\nh_triple : Erdos41.NtupleCondition A 3\nh_infinite : A.Infinite\n\u22a2 Filter.liminf (fun N => \u2191(A \u2229 Set.Icc 1 N).ncard / \u2191N ^ (1 / 3)) Filter.atTop = 0\nLine 60: no goals",
   "receipt_sha256": "",
-  "updated_utc": "2026-11-30T00:55:50Z"
+  "updated_utc": "2026-11-30T07:20:09Z"
 }
