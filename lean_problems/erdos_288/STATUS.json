@@ -1,10 +1,10 @@
 {
   "problem_id": "erdos_288",
-  "state": "PAUSED_YELLOW",
-  "best_open_sorries": 6,
-  "stagnant_rounds": 2,
-  "flat_open_rounds": 2,
-  "last_goal_state": "Line 31: \u22a2 {I | \u2200 (j : Fin 2), (I j).1 \u2264 (I j).2 \u2227 \u2203 n, \u2211 j, \u2211 n\u2c7c \u2208 (Set.Icc (I j).1 (I j).2).toFinset, (\u2191\u2191n\u2c7c)\u207b\u00b9 = \u2191\u2191n}.Finite\nLine 32: \u22a2 {I | \u2200 (j : Fin 2), (I j).1 \u2264 (I j).2 \u2227 \u2203 n, \u2211 j, \u2211 n\u2c7c \u2208 (Set.Icc (I j).1 (I j).2).toFinset, (\u2191\u2191n\u2c7c)\u207b\u00b9 = \u2191\u2191n}.Finite\nLine 33: \u22a2 {I | \u2200 (j : Fin 2), (I j).1 \u2264 (I j).2 \u2227 \u2203 n, \u2211 j, \u2211 n\u2c7c \u2208 (Set.Icc (I j).1 (I j).2).toFinset, (\u2191\u2191n\u2c7c)\u207b\u00b9 = \u2191\u2191n}.Finite",
+  "state": "OPEN",
+  "best_open_sorries": 2,
+  "stagnant_rounds": 0,
+  "flat_open_rounds": 0,
+  "last_goal_state": "Line 34: no goals",
   "receipt_sha256": "",
-  "updated_utc": "2026-11-30T19:03:41Z"
+  "updated_utc": "2026-12-01T01:18:40Z"
 }
