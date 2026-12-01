@@ -126,6 +126,11 @@ def scan_candidate_source(src: str, *, allow_sorry: bool = False) -> ScanResult:
     return ScanResult(passed=(len(violations) == 0), violations=violations)
 
 
+def _sha256_lf(path: Path) -> str:
+    """Hash file bytes with CRLF normalized to LF for cross-platform LOCK.json consistency."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def verify_lean_lock(problem_dir: Path) -> dict[str, Any]:
     """Verify Statement.lean and SPEC.md SHA-256 hashes against LOCK.json."""
     lock_path = problem_dir / "LOCK.json"
@@ -135,8 +140,8 @@ def verify_lean_lock(problem_dir: Path) -> dict[str, Any]:
         raise RuntimeError(f"Missing LOCK.json, Statement.lean, or SPEC.md in {problem_dir}")
 
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
-    stmt_hash = hashlib.sha256(stmt_path.read_bytes()).hexdigest()
-    spec_hash = hashlib.sha256(spec_path.read_bytes()).hexdigest()
+    stmt_hash = _sha256_lf(stmt_path)
+    spec_hash = _sha256_lf(spec_path)
     if stmt_hash != lock.get("statement_sha256"):
         raise RuntimeError(
             f"Statement.lean SHA-256 mismatch in {problem_dir.name}: "
