@@ -23,9 +23,9 @@ on:
         description: "Bounded wall-clock budget (minutes)"
         required: true
         default: "35"
-  schedule:
-    # Conservative 6-hour cadence running Phase 2 Lean 4 proving/disproving
-    - cron: "0 */6 * * *"
+  # Paused during strategic pivot (Option 1/2/3); re-enable only for vetted targets:
+  # schedule:
+  #   - cron: "0 */6 * * *"
 
 permissions:
   contents: write
