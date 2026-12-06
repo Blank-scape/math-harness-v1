@@ -136,7 +136,7 @@ def write_lean_inbox(
             "## Successive Halving Log",
             *(rung_log or ["- No runs executed."]),
             "",
-            "## Ready-to-Paste Blind Audit Prompt (Fresh Gemini App Account)",
+            "## Blind Audit Prompt",
             "```text",
             BLIND_AUDIT_PROMPT_TEMPLATE,
             "```",

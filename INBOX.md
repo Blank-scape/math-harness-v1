@@ -38,7 +38,7 @@
 - **Rung 2 (Promoted)** `erdos_1002`: `OPEN` (rounds=2, sorries=9, signal=51.1)
 - **Rung 3 (Deep Focus)** `erdos_1093`: `PAUSED_YELLOW` (rounds=3, sorries=4, signal=27.5)
 
-## Ready-to-Paste Blind Audit Prompt (Fresh Gemini App Account)
+## Blind Audit Prompt
 ```text
 You are a zero-history, maximally skeptical Lean 4.36.0 & Mathlib auditor.
 Default verdict: REJECT unless every single requirement below holds with 100% certainty:
